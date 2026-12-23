@@ -522,7 +522,7 @@ function renderSessions() {
   const ipsByLogin = {};
   st.sessions.forEach((s) => (ipsByLogin[s.login.toLowerCase()] ??= new Set()).add(s.ip));
   let rows = st.sessions.filter((s) => (!routerFilter || s.router === routerFilter) &&
-    (!q || [s.login, personText(s.login), s.ip, s.country, s.org, s.context, s.client_agent, s.router_name].join(" ").toLowerCase().includes(q)));
+    (!q || [s.login, personText(s.login), s.ip, s.tunnel_ip, s.country, s.org, s.context, s.client_agent, s.router_name].join(" ").toLowerCase().includes(q)));
   rows = sortRows(rows, S.sessSort.key, S.sessSort.desc);
   markSorted($("#s-table"), S.sessSort);
   $("#s-count").textContent = rows.length !== st.sessions.length ? `${rows.length} из ${st.sessions.length}` : `${st.sessions.length} сессий`;
@@ -533,7 +533,8 @@ function renderSessions() {
     return `<tr class="${multiIp ? "warnrow" : ""}" data-i="${st.sessions.indexOf(s)}">
       <td><span class="live"></span><a href="#" class="login link" data-user="${esc(s.login)}">${esc(s.login)}</a>${multiIp ? ` <span class="tag warn" title="Одновременно с нескольких IP">${ipsByLogin[s.login.toLowerCase()].size} IP</span>` : ""}${personLine(s.login)}</td>
       <td class="col-router ${multi ? "" : "hidden"}">${esc(s.router_name)}</td>
-      <td class="mono" title="${s.tunnel_ip ? `IP в туннеле: ${esc(s.tunnel_ip)}` : ""}">${esc(s.ip)}</td>
+      <td class="mono">${esc(s.ip)}</td>
+      <td class="mono">${s.tunnel_ip ? esc(s.tunnel_ip) : `<span class="muted" title="Роутер ещё не прислал подробности сессии">—</span>`}</td>
       <td title="${esc(s.geo_detail || "")}">${geoCell(s)}</td>
       <td class="ellipsis" title="${esc(s.org)}">${esc(s.org)}</td>
       <td>${clientLabel(s)}</td>
